@@ -1,10 +1,11 @@
+import os; os.environ['SDL_JOYSTICK_HIDAPI'] = '0'; os.environ['SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS'] = '1'
 import subprocess
 import threading
 import time
 import webbrowser
 import zlib
-import tkinter as tk
 from tkinter import messagebox
+import customtkinter as ctk
 import pygame
 import hid
 import vgamepad as vg
@@ -12,7 +13,8 @@ import vgamepad as vg
 # change this color: red, green, blue from 0 to 255
 LIGHT = (0, 80, 255)
 ACCENT = '#%02x%02x%02x' % LIGHT
-BG = '#14161f'
+BG = '#0f111a'
+CARD = '#1a1d2b'
 VIGEM_PAGE = 'https://github.com/nefarius/ViGEmBus/releases'
 
 state = {'status': 'Waiting for controller...', 'stop': False, 'real': None}
@@ -102,10 +104,12 @@ def test_rumble():
 
 
 def main():
-    root = tk.Tk()
+    ctk.set_appearance_mode('dark')
+    root = ctk.CTk()
     root.title('Pad Bridge')
-    root.geometry('360x320')
-    root.configure(bg=BG)
+    root.geometry('380x470')
+    root.resizable(False, False)
+    root.configure(fg_color=BG)
     if not vigem_installed():
         if messagebox.askyesno('Driver missing',
                                'The ViGEmBus driver is not installed.\n'
@@ -115,22 +119,36 @@ def main():
             webbrowser.open(VIGEM_PAGE)
         root.destroy()
         return
-    tk.Label(root, text='PAD BRIDGE', fg=ACCENT, bg=BG,
-             font=('Segoe UI', 20, 'bold')).pack(pady=(24, 4))
-    tk.Label(root, text='PS4 controller to Xbox 360', fg='#9aa0b4', bg=BG,
-             font=('Segoe UI', 10)).pack()
-    canvas = tk.Canvas(root, width=120, height=120, bg=BG, highlightthickness=0)
-    canvas.pack(pady=16)
-    canvas.create_oval(10, 10, 110, 110, fill=ACCENT, outline='')
-    status = tk.Label(root, text=state['status'], fg='white', bg=BG,
-                      font=('Segoe UI', 11))
-    status.pack()
-    tk.Button(root, text='Test rumble', command=test_rumble, bg=ACCENT,
-              fg='white', relief='flat', font=('Segoe UI', 11, 'bold'),
-              padx=20, pady=6).pack(pady=16)
+
+    ctk.CTkLabel(root, text='Pad Bridge', text_color=ACCENT,
+                 font=ctk.CTkFont(family='Segoe UI', size=30, weight='bold')
+                 ).pack(pady=(32, 0))
+    ctk.CTkLabel(root, text='PS4 controller to Xbox 360', text_color='#8b91a8',
+                 font=ctk.CTkFont(family='Segoe UI', size=14)).pack(pady=(2, 18))
+
+    card = ctk.CTkFrame(root, corner_radius=24, fg_color=CARD, width=320, height=190)
+    card.pack(padx=30)
+    card.pack_propagate(False)
+    ctk.CTkFrame(card, width=84, height=84, corner_radius=42,
+                 fg_color=ACCENT).pack(pady=(26, 14))
+    row = ctk.CTkFrame(card, fg_color='transparent')
+    row.pack()
+    dot = ctk.CTkLabel(row, text='\u25cf', text_color='#f5a623',
+                       font=ctk.CTkFont(size=16))
+    dot.pack(side='left', padx=(0, 6))
+    status = ctk.CTkLabel(row, text=state['status'], text_color='white',
+                          font=ctk.CTkFont(family='Segoe UI', size=14))
+    status.pack(side='left')
+
+    ctk.CTkButton(root, text='Test rumble', command=test_rumble, height=46,
+                  width=320, corner_radius=14, fg_color=ACCENT,
+                  hover_color='#1d4ed8',
+                  font=ctk.CTkFont(family='Segoe UI', size=16, weight='bold')
+                  ).pack(pady=24)
 
     def refresh():
-        status.config(text=state['status'])
+        status.configure(text=state['status'])
+        dot.configure(text_color='#34d399' if state['real'] else '#f5a623')
         root.after(500, refresh)
 
     refresh()

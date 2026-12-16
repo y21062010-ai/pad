@@ -1,7 +1,10 @@
+import subprocess
 import threading
 import time
+import webbrowser
 import zlib
 import tkinter as tk
+from tkinter import messagebox
 import pygame
 import hid
 import vgamepad as vg
@@ -10,8 +13,18 @@ import vgamepad as vg
 LIGHT = (0, 80, 255)
 ACCENT = '#%02x%02x%02x' % LIGHT
 BG = '#14161f'
+VIGEM_PAGE = 'https://github.com/nefarius/ViGEmBus/releases'
 
 state = {'status': 'Waiting for controller...', 'stop': False, 'real': None}
+
+
+def vigem_installed():
+    try:
+        out = subprocess.run(['sc', 'query', 'ViGEmBus'], capture_output=True,
+                             text=True, creationflags=0x08000000)
+        return 'RUNNING' in out.stdout or 'STOPPED' in out.stdout
+    except Exception:
+        return False
 
 
 def set_lightbar(r, g, b):
@@ -93,6 +106,15 @@ def main():
     root.title('Pad Bridge')
     root.geometry('360x320')
     root.configure(bg=BG)
+    if not vigem_installed():
+        if messagebox.askyesno('Driver missing',
+                               'The ViGEmBus driver is not installed.\n'
+                               'Open the download page now?\n\n'
+                               'Download the latest ViGEmBus setup (x64), '
+                               'install it, then run this app again.'):
+            webbrowser.open(VIGEM_PAGE)
+        root.destroy()
+        return
     tk.Label(root, text='PAD BRIDGE', fg=ACCENT, bg=BG,
              font=('Segoe UI', 20, 'bold')).pack(pady=(24, 4))
     tk.Label(root, text='PS4 controller to Xbox 360', fg='#9aa0b4', bg=BG,

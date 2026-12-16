@@ -12,9 +12,9 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install setuptools wheel
-      - run: pip install pygame hidapi pyinstaller
+      - run: pip install pygame hidapi pyinstaller customtkinter
       - run: pip install vgamepad --no-build-isolation
-      - run: pyinstaller --onefile --noconsole --collect-all vgamepad pad.py
+      - run: pyinstaller --onefile --noconsole --collect-all vgamepad --collect-all customtkinter pad.py
       - uses: actions/upload-artifact@v4
         with:
           name: pad-exe

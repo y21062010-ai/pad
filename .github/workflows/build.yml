@@ -11,7 +11,7 @@ jobs:
           python-version: '3.11'
       - run: pip install setuptools wheel
       - run: pip install pygame hidapi pyinstaller
-      - run: pip install vgamepad --no-build-isolation
+      - run: pip install -v vgamepad --no-build-isolation
       - run: pyinstaller --onefile --noconsole --collect-all vgamepad pad.py
       - uses: actions/upload-artifact@v4
         with:
